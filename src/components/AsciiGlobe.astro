@@ -1,18 +1,30 @@
-<pre id="ascii-globe" aria-hidden="true"></pre>
+<div class="globe-wrap">
+	<pre id="ascii-globe" aria-hidden="true"></pre>
+</div>
 
 <style>
+	.globe-wrap {
+		container-type: inline-size;
+		flex: 1;
+		display: grid;
+		place-items: center;
+	}
+
 	#ascii-globe {
+		--globe-line-height: 0.4em; /* tune until the globe looks round */
+
 		margin: 0;
 		margin-inline: auto;
 		width: fit-content;
 		position: relative;
-		color: rgb(32, 220, 128);
-		font-family: 'Inconsolata', monospace;
-		font-size: 3vmin;
-		line-height: 0.55em;
-		white-space: pre;
 		isolation: isolate;
+		color: var(--color-text);
+		font-family: var(--font-display);
+		font-size: clamp(6px, min(3.5cqi, 4dvh), 40px);
+		line-height: var(--globe-line-height);
+		white-space: pre;
 	}
+
 	#ascii-globe::before {
 		content: '';
 		position: absolute;
@@ -246,5 +258,6 @@
 	} else {
 		document.addEventListener('typewriter:done', beginReveal, { once: true });
 	}
+	if (document.documentElement.dataset.introSeen === 'true') skipReveal();
 	document.addEventListener('intro:skip', skipReveal);
 </script>

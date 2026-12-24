@@ -139,7 +139,9 @@ const { lines, speed = 30 } = Astro.props;
 	).matches;
 
 	function startTyping() {
-		if (reducedMotion) {
+		const introSeen = document.documentElement.dataset.introSeen === 'true';
+
+		if (reducedMotion || introSeen) {
 			finish();
 		} else {
 			lineTyper();

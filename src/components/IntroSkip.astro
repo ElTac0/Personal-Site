@@ -4,12 +4,55 @@
 
 <style>
 	.hint {
-		position: bottom;
+		position: fixed;
 		pointer-events: none;
-		z-index: 9999;
+		z-index: 10000;
 		margin: 0;
 		left: 0;
 		right: 0;
+		bottom: 2rem;
+		transition: opacity 0.5s;
+		opacity: 1;
 		text-align: center;
 	}
+	.hint.is-hidden {
+		opacity: 0;
+	}
+	:global(html[data-intro-seen]) .hint {
+		display: none;
+	}
 </style>
+
+<script>
+	const hint = document.querySelector('.hint');
+	const introSeen = document.documentElement.dataset.introSeen === 'true';
+	const reducedMotion = window.matchMedia(
+		'(prefers-reduced-motion: reduce)',
+	).matches;
+
+	if (introSeen || reducedMotion) {
+		hint?.remove();
+	} else {
+		function stopListening() {
+			document.removeEventListener('keydown', handleSkip);
+			document.removeEventListener('pointerdown', handleSkip);
+			hint?.classList.add('is-hidden');
+		}
+		function handleSkip() {
+			document.dispatchEvent(new CustomEvent('intro:skip'));
+			stopListening();
+		}
+		document.addEventListener('keydown', handleSkip);
+		document.addEventListener('pointerdown', handleSkip);
+		document.addEventListener('globe:done', stopListening, { once: true });
+	}
+</script>
+<script is:inline>
+	try {
+		if (!sessionStorage.getItem('introSeen')) {
+			sessionStorage.setItem('introSeen', 'true');
+		} else {
+			document.documentElement.dataset.introSeen = 'true';
+		}
+	} catch {}
+</script>

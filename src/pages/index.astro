@@ -3,18 +3,28 @@ import PageLayout from '../layouts/PageLayout.astro';
 import VhsIntro from '../components/VhsIntro.astro';
 import Globe from '../components/AsciiGlobe.astro';
 import Typewriter from '../components/Typewriter.astro';
+import IntroSkip from '../components/IntroSkip.astro';
 ---
 
 <PageLayout title="IzakCo">
+	<IntroSkip />
 	<VhsIntro />
 
-	<Typewriter
-		lines={[
-			'IZAK INDUSTRIES DEVELOPER OPERATING SYSTEM',
-			'COPYRIGHT 2026 IZAK INDUSTRIES',
-			'-Terminal 01-',
-		]}
-	/>
-
-	<Globe />
+	<div class="landing">
+		<Typewriter
+			lines={[
+				'IZAK INDUSTRIES DEVELOPER OPERATING SYSTEM',
+				'COPYRIGHT 2026 IZAK INDUSTRIES',
+				'-Terminal 01-',
+			]}
+		/>
+		<Globe />
+	</div>
+	<style>
+		.landing {
+			display: flex;
+			flex-direction: column;
+			min-height: calc(100dvh - 2 * var(--frame-padding));
+		}
+	</style>
 </PageLayout>

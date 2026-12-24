@@ -20,6 +20,9 @@
 	:global(.js) #vhs {
 		display: block;
 	}
+	:global(html[data-intro-seen]) #vhs {
+		display: none;
+	}
 
 	#vhs.fade {
 		opacity: 0;
@@ -130,7 +133,12 @@
 		ctx.putImageData(img, 0, 0);
 	}
 
-	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+	const introSeen = document.documentElement.dataset.introSeen === 'true';
+	const reducedMotion = window.matchMedia(
+		'(prefers-reduced-motion: reduce)',
+	).matches;
+
+	if (reducedMotion || introSeen) {
 		cleanup();
 		complete();
 	} else {
