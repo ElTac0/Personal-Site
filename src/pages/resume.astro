@@ -1,5 +1,167 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import AsciiFrame from '../components/AsciiFrame.astro';
+import { downloads, education, experience } from '../data/resume';
 ---
 
-<PageLayout title="IzakCo" />
+<PageLayout title="Izak | Resume">
+	<h1 class="sr-only">Resume</h1>
+
+	<div class="resume">
+		<AsciiFrame title="DOWNLOAD">
+			<ul class="downloads" role="list">
+				{downloads.map((d) => (
+					<li>
+						<a href={d.href} target="_blank" rel="noopener noreferrer">
+							{d.label} (PDF)
+							<span class="sr-only">(opens in new tab)</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</AsciiFrame>
+
+		<AsciiFrame title="EDUCATION">
+			<div class="entry">
+				<div class="row">
+					<span class="lead">{education.school}</span>
+					<span class="date">{education.date}</span>
+				</div>
+				<p class="sub">{education.degree}</p>
+				<dl class="rows">
+					<div>
+						<dt>COURSEWORK</dt>
+						<dd>{education.coursework.join(', ')}</dd>
+					</div>
+				</dl>
+			</div>
+		</AsciiFrame>
+
+		<AsciiFrame title="EXPERIENCE">
+			{experience.map((job) => (
+				<div class="entry">
+					<div class="row">
+						<span class="lead">{job.org}</span>
+						<span class="date">{job.dates}</span>
+					</div>
+					<p class="sub">{job.role}</p>
+					<ul class="bullets">
+						{job.bullets.map((b) => (
+							<li>{b}</li>
+						))}
+					</ul>
+				</div>
+			))}
+		</AsciiFrame>
+	</div>
+</PageLayout>
+
+<style>
+	.resume {
+		display: flex;
+		flex-direction: column;
+		font-size: 1.2em;
+	}
+
+	.downloads {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.downloads a,
+	.projects-link a {
+		display: block;
+		padding: 0.25rem 0.5rem;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.downloads a::before,
+	.projects-link a::before {
+		content: '> ';
+		opacity: 0;
+	}
+
+	.downloads a:hover,
+	.downloads a:focus-visible,
+	.projects-link a:hover,
+	.projects-link a:focus-visible {
+		background-color: var(--color-highlight-bg);
+		color: var(--color-highlight-text);
+		text-shadow: none;
+	}
+
+	.downloads a:hover::before,
+	.downloads a:focus-visible::before,
+	.projects-link a:hover::before,
+	.projects-link a:focus-visible::before {
+		opacity: 1;
+	}
+
+	.projects-link {
+		margin: 0;
+	}
+
+	.entry + .entry {
+		margin-top: 1.25em;
+	}
+
+	.row {
+		display: flex;
+		gap: 1ch;
+	}
+
+	.lead {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	.lead::after {
+		content: ' ................................................................................';
+	}
+
+	.date {
+		flex-shrink: 0;
+	}
+
+	.sub {
+		margin: 0;
+		opacity: 0.85;
+	}
+
+	.bullets {
+		margin: 0.25em 0 0;
+		padding-left: 2ch;
+		list-style: none;
+	}
+
+	.bullets li::before {
+		content: '- ';
+		margin-left: -2ch;
+	}
+
+	.rows {
+		margin: 0.25em 0 0;
+	}
+
+	.rows div {
+		display: flex;
+		gap: 1ch;
+	}
+
+	.rows dt {
+		flex-shrink: 0;
+	}
+
+	.rows dt::after {
+		content: ' ..';
+	}
+
+	.rows dd {
+		margin: 0;
+		min-width: 0;
+	}
+</style>

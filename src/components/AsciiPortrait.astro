@@ -1,0 +1,254 @@
+---
+interface Props {
+	src: string;
+	alt: string;
+	cols?: number;
+	charSamples?: 1 | 2 | 3;
+	contrast?: number;
+	brightness?: number;
+	aspect?: number;
+	fadeMs?: number;
+}
+
+const {
+	src,
+	alt,
+	cols = 60,
+	charSamples = 2,
+	contrast = 0.2,
+	brightness = 0,
+	aspect = 2,
+	fadeMs = 1500,
+} = Astro.props;
+---
+
+<figure
+	class="ascii-portrait"
+	role="img"
+	aria-label={alt}
+	data-src={src}
+	data-cols={cols}
+	data-samples={charSamples}
+	data-contrast={contrast}
+	data-brightness={brightness}
+	data-aspect={aspect}
+	data-fade={fadeMs}
+>
+	<pre aria-hidden="true"></pre>
+</figure>
+
+<style>
+	.ascii-portrait {
+		margin: 0;
+		container-type: inline-size;
+	}
+
+	pre {
+		margin: 0 auto;
+		width: fit-content;
+		color: var(--color-text);
+		font-family: var(--font-display);
+		font-size: clamp(4px, 1.6cqi, 14px);
+		line-height: 1;
+		letter-spacing: 0;
+		white-space: pre;
+	}
+</style>
+
+<script>
+	const CHAR_SET =
+		' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~';
+	const GLYPH_PX = 12;
+
+	type CharRegions = Map<string, number[]>;
+
+	function analyzeChars(fontFamily: string, samples: number): CharRegions {
+		const canvas = document.createElement('canvas');
+		canvas.width = GLYPH_PX;
+		canvas.height = GLYPH_PX;
+		const ctx = canvas.getContext('2d', { willReadFrequently: true });
+		if (!ctx) throw new Error('Canvas 2D context not available');
+
+		const cell = GLYPH_PX / samples;
+		const regions: CharRegions = new Map();
+		let min = 1;
+		let max = 0;
+
+		for (const char of CHAR_SET) {
+			ctx.clearRect(0, 0, GLYPH_PX, GLYPH_PX);
+			ctx.font = `${GLYPH_PX}px ${fontFamily}`;
+			ctx.fillText(char, 2, 10);
+			const data = ctx.getImageData(0, 0, GLYPH_PX, GLYPH_PX).data;
+
+			const values: number[] = [];
+			for (let cy = 0; cy < samples; cy++) {
+				for (let cx = 0; cx < samples; cx++) {
+					let sum = 0;
+					for (let y = 0; y < cell; y++) {
+						for (let x = 0; x < cell; x++) {
+							const px = cx * cell + x + (cy * cell + y) * GLYPH_PX;
+							sum += data[px * 4 + 3];
+						}
+					}
+					const v = sum / (cell * cell) / 255;
+					values.push(v);
+					min = Math.min(min, v);
+					max = Math.max(max, v);
+				}
+			}
+			regions.set(char, values);
+		}
+
+		const range = max - min || 1;
+		for (const values of regions.values()) {
+			for (let i = 0; i < values.length; i++) values[i] = (values[i] - min) / range;
+		}
+		return regions;
+	}
+
+	function readImage(
+		img: HTMLImageElement,
+		cols: number,
+		rows: number,
+		samples: number,
+	): number[][] {
+		const w = cols * samples;
+		const h = rows * samples;
+		const canvas = document.createElement('canvas');
+		canvas.width = w;
+		canvas.height = h;
+		const ctx = canvas.getContext('2d', { willReadFrequently: true });
+		if (!ctx) throw new Error('Canvas 2D context not available');
+		ctx.drawImage(img, 0, 0, w, h);
+		const data = ctx.getImageData(0, 0, w, h).data;
+
+		const cells: number[][] = [];
+		let min = 1;
+		let max = 0;
+		for (let row = 0; row < rows; row++) {
+			for (let col = 0; col < cols; col++) {
+				const values: number[] = [];
+				for (let sy = 0; sy < samples; sy++) {
+					for (let sx = 0; sx < samples; sx++) {
+						const i = ((row * samples + sy) * w + col * samples + sx) * 4;
+						const alpha = data[i + 3] / 255;
+						const v = ((data[i] + data[i + 1] + data[i + 2]) / 765) * alpha;
+						values.push(v);
+						min = Math.min(min, v);
+						max = Math.max(max, v);
+					}
+				}
+				cells.push(values);
+			}
+		}
+
+		const range = max - min || 1;
+		for (const values of cells) {
+			for (let i = 0; i < values.length; i++) values[i] = (values[i] - min) / range;
+		}
+		return cells;
+	}
+
+	function closestChar(values: number[], regions: CharRegions): string {
+		let best = ' ';
+		let bestDiff = Infinity;
+		for (const [char, charValues] of regions) {
+			let diff = 0;
+			for (let i = 0; i < values.length; i++) diff += Math.abs(charValues[i] - values[i]);
+			if (diff < bestDiff) {
+				bestDiff = diff;
+				best = char;
+			}
+		}
+		return best;
+	}
+
+	function render(
+		cells: number[][],
+		cols: number,
+		regions: CharRegions,
+		contrast: number,
+		brightness: number,
+	): string {
+		const lines: string[] = [];
+		let line = '';
+		cells.forEach((values, index) => {
+			const adjusted = values.map((v) => (contrast + 1) * (v - 0.5) + 0.5 + brightness);
+			line += closestChar(adjusted, regions);
+			if ((index + 1) % cols === 0) {
+				lines.push(line);
+				line = '';
+			}
+		});
+		return lines.join('\n');
+	}
+
+	function loadImage(src: string): Promise<HTMLImageElement> {
+		return new Promise((resolve, reject) => {
+			const img = new Image();
+			img.onload = () => resolve(img);
+			img.onerror = () => reject(new Error(`Could not load ${src}`));
+			img.src = src;
+		});
+	}
+
+	async function setup(figure: HTMLElement) {
+		const pre = figure.querySelector('pre');
+		if (!pre) return;
+
+		const src = figure.dataset.src ?? '';
+		const cols = Number(figure.dataset.cols) || 60;
+		const samples = Number(figure.dataset.samples) || 2;
+		const contrast = Number(figure.dataset.contrast) || 0;
+		const target = Number(figure.dataset.brightness) || 0;
+		const aspect = Number(figure.dataset.aspect) || 2;
+		const fadeMs = Number(figure.dataset.fade) || 1500;
+
+		await document.fonts.ready;
+		const regions = analyzeChars(getComputedStyle(pre).fontFamily, samples);
+
+		let img: HTMLImageElement;
+		try {
+			img = await loadImage(src);
+		} catch (err) {
+			console.warn(err);
+			return;
+		}
+
+		const rows = Math.max(1, Math.round(((img.height / img.width) * cols) / aspect));
+		const cells = readImage(img, cols, rows, samples);
+
+		pre.textContent = Array(rows).fill(' '.repeat(cols)).join('\n');
+
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (reducedMotion || fadeMs <= 0) {
+			pre.textContent = render(cells, cols, regions, contrast, target);
+			return;
+		}
+
+		const startLevel = -1;
+		const fadeIn = () => {
+			const start = performance.now();
+			const step = (now: number) => {
+				const t = Math.min((now - start) / fadeMs, 1);
+				const eased = 1 - (1 - t) ** 3;
+				const level = startLevel + (target - startLevel) * eased;
+				pre.textContent = render(cells, cols, regions, contrast, level);
+				if (t < 1) requestAnimationFrame(step);
+			};
+			requestAnimationFrame(step);
+		};
+
+		const observer = new IntersectionObserver((entries) => {
+			if (entries.some((e) => e.isIntersecting)) {
+				observer.disconnect();
+				fadeIn();
+			}
+		});
+		observer.observe(figure);
+	}
+
+	document.querySelectorAll<HTMLElement>('.ascii-portrait').forEach((figure) => {
+		setup(figure);
+	});
+</script>
