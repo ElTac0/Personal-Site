@@ -1,6 +1,7 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import { projects, type Project } from '../data/projects';
+import AsciiFrame from '../components/AsciiFrame.astro';
 
 const sorted = [...projects].sort((a, b) => b.date.localeCompare(a.date));
 
@@ -8,90 +9,99 @@ const fieldLabels: Record<Project['field'], string> = {
 	CS: 'COMPUTER SCIENCE',
 	DATA: 'DATA SCIENCE',
 };
+const total = String(sorted.length).padStart(2, '0');
 ---
 
 <PageLayout title="Izak | Projects">
-	<h1>Projects list</h1>
+	<h1 class="sr-only">Projects list</h1>
 	<div class="player">
-		<ul class="project-list" role="list" aria-label="Projects">
-			{sorted.map((project, i) => (
-				<li>
-					<button
-						class="entry"
-						type="button"
-						data-slug={project.slug}
-						aria-controls={`detail-${project.slug}`}
-						aria-current={i === 0 ? 'true' : undefined}
+		<AsciiFrame title="PROJECTS" openRight>
+			<ul class="project-list" role="list" aria-label="Projects">
+				{sorted.map((project, i) => (
+					<li>
+						<button
+							class="entry"
+							type="button"
+							data-slug={project.slug}
+							aria-controls={`detail-${project.slug}`}
+							aria-current={i === 0 ? 'true' : undefined}
+						>
+							<span class="name">{project.slug}/</span>
+							<span class="tags">
+								{project.languages.map((lang) => (
+									<span>[{lang}]</span>
+								))}
+							</span>
+						</button>
+					</li>
+				))}
+			</ul>
+		</AsciiFrame>
+		<AsciiFrame title="NOW VIEWING" footer={`01/${total}`}>
+			<div class="details">
+				{sorted.map((project, i) => (
+					<article
+						data-detail={project.slug}
+						id={`detail-${project.slug}`}
+						hidden={i !== 0}
 					>
-						<span class="name">{project.slug}/</span>
-						<span class="tags">
-							{project.languages.map((lang) => (
-								<span>[{lang}]</span>
-							))}
-						</span>
-					</button>
-				</li>
-			))}
-		</ul>
-		<div class="details">
-			{sorted.map((project, i) => (
-				<article
-					data-detail={project.slug}
-					id={`detail-${project.slug}`}
-					hidden={i !== 0}
-				>
-					<h2>{project.title}</h2>
-					<dl>
-						{project.status && (
+						<h2>{project.title}</h2>
+						<dl>
+							{project.status && (
+								<div>
+									<dt>STATUS</dt>
+									<dd>{project.status}</dd>
+								</div>
+							)}
 							<div>
-								<dt>STATUS</dt>
-								<dd>{project.status}</dd>
+								<dt>TYPE</dt>
+								<dd>{project.type}</dd>
 							</div>
-						)}
-						<div>
-							<dt>TYPE</dt>
-							<dd>{project.type}</dd>
-						</div>
-						{project.course && (
+							{project.course && (
+								<div>
+									<dt>COURSE</dt>
+									<dd>{project.course}</dd>
+								</div>
+							)}
 							<div>
-								<dt>COURSE</dt>
-								<dd>{project.course}</dd>
+								<dt>DATE</dt>
+								<dd>{project.date}</dd>
 							</div>
+							<div>
+								<dt>FIELD</dt>
+								<dd>{fieldLabels[project.field]}</dd>
+							</div>
+							<div>
+								<dt>LANG</dt>
+								<dd>{project.languages.join(', ')}</dd>
+							</div>
+						</dl>
+						<p>{project.description}</p>
+						{project.highlights && (
+							<ul>
+								{project.highlights.map((highlight) => (
+									<li>{highlight}</li>
+								))}
+							</ul>
 						)}
-						<div>
-							<dt>DATE</dt>
-							<dd>{project.date}</dd>
-						</div>
-						<div>
-							<dt>FIELD</dt>
-							<dd>{fieldLabels[project.field]}</dd>
-						</div>
-						<div>
-							<dt>LANG</dt>
-							<dd>{project.languages.join(', ')}</dd>
-						</div>
-					</dl>
-					<p>{project.description}</p>
-					{project.highlights && (
-						<ul>
-							{project.highlights.map((highlight) => (
-								<li>{highlight}</li>
-							))}
-						</ul>
-					)}
-					{project.repo && (
-						<p>
-							<a target="_blank" rel="noopener noreferrer" href={project.repo}>
-								Repo
-								<span class="sr-only">
-									for {project.title} (opens in new tab)
-								</span>
-							</a>
-						</p>
-					)}
-				</article>
-			))}
-		</div>
+						{project.repo && (
+							<p>
+								<a
+									target="_blank"
+									rel="noopener noreferrer"
+									href={project.repo}
+								>
+									Repo
+									<span class="sr-only">
+										for {project.title} (opens in new tab)
+									</span>
+								</a>
+							</p>
+						)}
+					</article>
+				))}
+			</div>
+		</AsciiFrame>
 	</div>
 </PageLayout>
 
@@ -100,6 +110,11 @@ const fieldLabels: Record<Project['field'], string> = {
 	const details = document.querySelectorAll<HTMLElement>('[data-detail]');
 
 	function select(slug: string) {
+		const footer = document.querySelector('[data-frame-footer]');
+		const index = [...entries].findIndex((e) => e.dataset.slug === slug);
+		if (footer && index !== -1) {
+			footer.textContent = `${String(index + 1).padStart(2, '0')}/${String(entries.length).padStart(2, '0')}`;
+		}
 		entries.forEach((entry) => {
 			if (entry.dataset.slug === slug) {
 				entry.setAttribute('aria-current', 'true');
@@ -124,8 +139,8 @@ const fieldLabels: Record<Project['field'], string> = {
 <style>
 	.player {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-		gap: 1rem;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		gap: 0;
 	}
 
 	.project-list {
@@ -133,7 +148,10 @@ const fieldLabels: Record<Project['field'], string> = {
 		padding: 0;
 		margin: 0;
 	}
-
+	.project-list,
+	.details {
+		font-size: 1.5em;
+	}
 	.entry {
 		display: flex;
 		align-items: baseline;
@@ -153,10 +171,21 @@ const fieldLabels: Record<Project['field'], string> = {
 		opacity: 0;
 	}
 
+	.name {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	.name::after {
+		content: ' ................................................................';
+	}
+
 	.tags {
 		display: inline-flex;
 		gap: 0.25rem;
-		margin-left: auto;
+		flex-shrink: 0;
 	}
 
 	.entry[aria-current='true']::before,

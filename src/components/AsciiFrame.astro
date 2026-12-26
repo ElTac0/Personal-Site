@@ -1,0 +1,99 @@
+---
+interface Props {
+	title: string;
+	footer?: string;
+	openRight?: boolean; // leave off the right edge so the next frame's left edge is the shared divider
+}
+
+const { title, footer, openRight = false } = Astro.props;
+
+// Longer than any screen needs; the extra gets clipped
+const fill = '='.repeat(400);
+const bars = Array(300).fill('|').join('\n');
+---
+
+<section class:list={['frame', { 'open-right': openRight }]} aria-label={title}>
+	<div class="edge" aria-hidden="true">
+		<span>+=[ {title} ]</span>
+		<span class="fill">{fill}</span>
+		{!openRight && <span>+</span>}
+	</div>
+
+	<div class="body">
+		<span class="side" aria-hidden="true">
+			<span class="bars">{bars}</span>
+		</span>
+		<div class="content">
+			<slot />
+		</div>
+		{!openRight && (
+			<span class="side" aria-hidden="true">
+				<span class="bars">{bars}</span>
+			</span>
+		)}
+	</div>
+
+	<div class="edge" aria-hidden="true">
+		<span>+</span>
+		<span class="fill">{fill}</span>
+		{footer &&
+			/* prettier-ignore */
+			<span>[ <span data-frame-footer>{footer}</span> ]==</span>}
+		{!openRight && <span>+</span>}
+	</div>
+</section>
+
+<style>
+	.frame {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		font-family: var(--font-display);
+		line-height: 1.2;
+		letter-spacing: 0;
+	}
+
+	/* Top and bottom edges */
+	.edge {
+		display: flex;
+		overflow: hidden;
+	}
+
+	.edge span {
+		white-space: pre;
+		flex-shrink: 0;
+	}
+
+	.edge .fill {
+		flex: 1 1 0;
+		min-width: 0;
+		overflow: hidden;
+	}
+
+	/* Middle: | content | */
+	.body {
+		flex: 1;
+		display: grid;
+		grid-template-columns: 1ch minmax(0, 1fr) 1ch;
+	}
+
+	.open-right .body {
+		grid-template-columns: 1ch minmax(0, 1fr);
+	}
+
+	.side {
+		position: relative;
+		overflow: hidden;
+	}
+
+	.bars {
+		position: absolute;
+		inset: 0;
+		white-space: pre;
+	}
+
+	.content {
+		min-width: 0;
+		padding: 0.5em 1ch;
+	}
+</style>
