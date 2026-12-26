@@ -1,5 +1,210 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import { projects, type Project } from '../data/projects';
+
+const sorted = [...projects].sort((a, b) => b.date.localeCompare(a.date));
+
+const fieldLabels: Record<Project['field'], string> = {
+	CS: 'COMPUTER SCIENCE',
+	DATA: 'DATA SCIENCE',
+};
 ---
 
-<PageLayout title="IzakCo" />
+<PageLayout title="Izak | Projects">
+	<h1>Projects list</h1>
+	<div class="player">
+		<ul class="project-list" role="list" aria-label="Projects">
+			{sorted.map((project, i) => (
+				<li>
+					<button
+						class="entry"
+						type="button"
+						data-slug={project.slug}
+						aria-controls={`detail-${project.slug}`}
+						aria-current={i === 0 ? 'true' : undefined}
+					>
+						<span class="name">{project.slug}/</span>
+						<span class="tags">
+							{project.languages.map((lang) => (
+								<span>[{lang}]</span>
+							))}
+						</span>
+					</button>
+				</li>
+			))}
+		</ul>
+		<div class="details">
+			{sorted.map((project, i) => (
+				<article
+					data-detail={project.slug}
+					id={`detail-${project.slug}`}
+					hidden={i !== 0}
+				>
+					<h2>{project.title}</h2>
+					<dl>
+						{project.status && (
+							<div>
+								<dt>STATUS</dt>
+								<dd>{project.status}</dd>
+							</div>
+						)}
+						<div>
+							<dt>TYPE</dt>
+							<dd>{project.type}</dd>
+						</div>
+						{project.course && (
+							<div>
+								<dt>COURSE</dt>
+								<dd>{project.course}</dd>
+							</div>
+						)}
+						<div>
+							<dt>DATE</dt>
+							<dd>{project.date}</dd>
+						</div>
+						<div>
+							<dt>FIELD</dt>
+							<dd>{fieldLabels[project.field]}</dd>
+						</div>
+						<div>
+							<dt>LANG</dt>
+							<dd>{project.languages.join(', ')}</dd>
+						</div>
+					</dl>
+					<p>{project.description}</p>
+					{project.highlights && (
+						<ul>
+							{project.highlights.map((highlight) => (
+								<li>{highlight}</li>
+							))}
+						</ul>
+					)}
+					{project.repo && (
+						<p>
+							<a target="_blank" rel="noopener noreferrer" href={project.repo}>
+								Repo
+								<span class="sr-only">
+									for {project.title} (opens in new tab)
+								</span>
+							</a>
+						</p>
+					)}
+				</article>
+			))}
+		</div>
+	</div>
+</PageLayout>
+
+<script>
+	const entries = document.querySelectorAll<HTMLElement>('.entry');
+	const details = document.querySelectorAll<HTMLElement>('[data-detail]');
+
+	function select(slug: string) {
+		entries.forEach((entry) => {
+			if (entry.dataset.slug === slug) {
+				entry.setAttribute('aria-current', 'true');
+			} else {
+				entry.removeAttribute('aria-current');
+			}
+		});
+
+		details.forEach((detail) => {
+			detail.hidden = detail.dataset.detail !== slug;
+		});
+	}
+
+	entries.forEach((entry) => {
+		entry.addEventListener('click', () => {
+			const slug = entry.dataset.slug;
+			if (slug) select(slug);
+		});
+	});
+</script>
+
+<style>
+	.player {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+		gap: 1rem;
+	}
+
+	.project-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.entry {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		width: 100%;
+		padding: 0.25rem 0.5rem;
+		font: inherit;
+		color: inherit;
+		text-align: left;
+		background: transparent;
+		border: none;
+		cursor: pointer;
+	}
+
+	.entry::before {
+		content: '>';
+		opacity: 0;
+	}
+
+	.tags {
+		display: inline-flex;
+		gap: 0.25rem;
+		margin-left: auto;
+	}
+
+	.entry[aria-current='true']::before,
+	.entry:hover::before,
+	.entry:focus-visible::before {
+		opacity: 1;
+	}
+
+	/* Selected: full inversion */
+	.entry[aria-current='true'] {
+		background-color: var(--color-highlight-bg);
+		color: var(--color-highlight-text);
+		text-shadow: none;
+	}
+
+	/* Hover: outline only */
+	.entry:hover {
+		outline: 1px solid currentColor;
+		outline-offset: -1px;
+	}
+
+	/* Keyboard focus: thicker outline so it's always obvious */
+	.entry:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: -2px;
+	}
+	.details dl {
+		margin: 1rem 0;
+	}
+
+	.details dl div {
+		display: flex;
+		gap: 1ch;
+	}
+
+	.details dt {
+		flex-shrink: 0;
+		width: 14ch;
+		overflow: hidden;
+		white-space: nowrap;
+		color: var(--color-text);
+	}
+
+	.details dt::after {
+		content: ' ........................................';
+	}
+
+	.details dd {
+		margin: 0;
+	}
+</style>
