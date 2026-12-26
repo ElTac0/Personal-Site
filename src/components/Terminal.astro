@@ -134,8 +134,13 @@
 			printToTerminal(log, `> ${raw.trim()}`);
 			input.value = '';
 			if (command === 'help') {
-				const pages = allItems.filter((item) => !item.external);
+				const isMail = (item: NavItem) => item.href.startsWith('mailto:');
+
+				const pages = allItems.filter(
+					(item) => !item.external && !isMail(item),
+				);
 				const external = allItems.filter((item) => item.external);
+				const mail = allItems.filter(isMail);
 
 				printToTerminal(log, 'Pages:');
 				pages.forEach((item) => {
@@ -144,6 +149,11 @@
 
 				printToTerminal(log, 'External (opens new tab):');
 				external.forEach((item) => {
+					printToTerminal(log, `  ${item.aliases[0]} - ${item.label}`);
+				});
+
+				printToTerminal(log, 'Email (opens mail app):');
+				mail.forEach((item) => {
 					printToTerminal(log, `  ${item.aliases[0]} - ${item.label}`);
 				});
 
@@ -162,6 +172,11 @@
 
 			if (!matchedItem) {
 				printToTerminal(log, `Command not found: ${raw.trim()}`, 'error');
+				return;
+			}
+			if (matchedItem.href.startsWith('mailto:')) {
+				printToTerminal(log, 'Opening email client...');
+				window.location.href = matchedItem.href;
 				return;
 			}
 

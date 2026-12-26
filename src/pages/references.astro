@@ -1,0 +1,91 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import AsciiFrame from '../components/AsciiFrame.astro';
+import { credits } from '../data/credits';
+---
+
+<PageLayout title="Izak | References">
+	<h1 class="sr-only">References</h1>
+
+	<div class="references">
+		<AsciiFrame title="REFERENCES">
+			<p class="intro">
+				Work by other people that this site uses or builds on. Thank you.
+			</p>
+		</AsciiFrame>
+
+		{credits.map((group) => (
+			<AsciiFrame title={group.title}>
+				<ul class="credits" role="list">
+					{group.items.map((c) => (
+						<li>
+							<div class="row">
+								<a
+									class="lead"
+									href={c.url}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									{c.name}
+									<span class="sr-only">(opens in new tab)</span>
+								</a>
+								<span class="author">{c.author}</span>
+							</div>
+							<p class="used">{c.usedFor}</p>
+						</li>
+					))}
+				</ul>
+			</AsciiFrame>
+		))}
+	</div>
+</PageLayout>
+
+<style>
+	.references {
+		display: flex;
+		flex-direction: column;
+		font-size: 1.2em;
+	}
+
+	.intro {
+		margin: 0;
+	}
+
+	.credits {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.credits li + li {
+		margin-top: 0.75em;
+	}
+
+	.row {
+		display: flex;
+		gap: 1ch;
+	}
+
+	.lead {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		color: inherit;
+	}
+
+	.lead::after {
+		content: ' ................................................................................';
+		display: inline-block;
+		text-decoration: none;
+	}
+
+	.author {
+		flex-shrink: 0;
+	}
+
+	.used {
+		margin: 0;
+		opacity: 0.85;
+	}
+</style>

@@ -8,7 +8,7 @@ export type NavItem = {
 export type ContactLink = {
 	label: string;
 	href: string;
-	icon: string;
+	icon: 'github' | 'linkedin' | 'email';
 	external?: boolean;
 	aliases: string[];
 };
@@ -18,6 +18,11 @@ export const navItems: NavItem[] = [
 	{ label: 'Resume', href: '/resume', aliases: ['resume'] },
 	{ label: 'About', href: '/about', aliases: ['about', 'whoami'] },
 	{ label: 'Projects', href: '/projects', aliases: ['projects'] },
+	{
+		label: 'References',
+		href: '/references',
+		aliases: ['references', 'credits', 'refs'],
+	},
 	{
 		label: 'Game reviews',
 		href: '=',
@@ -40,5 +45,11 @@ export const contactLinks: ContactLink[] = [
 		aliases: ['linkedin'],
 		external: true,
 		icon: 'linkedin',
+	},
+	{
+		label: 'Email',
+		href: 'mailto:puenteizak@live.com',
+		aliases: ['email', 'mail', 'contact'],
+		icon: 'email',
 	},
 ];
