@@ -18,7 +18,8 @@ export const credits: CreditGroup[] = [
 				name: 'Rotating ASCII Globe',
 				author: 'thykka',
 				url: 'https://codepen.io/thykka/pen/JEqwXE',
-				usedFor: 'The spinning ASCII globe on the homepage',
+				usedFor:
+					'The spinning ASCII globe on the homepage, including its Earth texture',
 			},
 			{
 				name: 'ASCII Art Generator',
@@ -66,6 +67,12 @@ export const credits: CreditGroup[] = [
 				author: 'Fontsource',
 				url: 'https://fontsource.org',
 				usedFor: 'Self-hosted fonts',
+			},
+			{
+				name: 'Pixelarticons',
+				author: 'Gerrit Halfmann',
+				url: 'https://pixelarticons.com',
+				usedFor: 'Sidebar icons',
 			},
 		],
 	},

@@ -66,9 +66,9 @@
 		throw new Error('ASCII globe element not found');
 	const output: HTMLElement = el;
 
-	const reducedMotion = window.matchMedia(
-		'(prefers-reduced-motion: reduce)',
-	).matches;
+	const reducedMotion =
+		window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+		window.matchMedia('(max-width: 768px)').matches;
 
 	output.textContent = Array(HEIGHT).fill(BLANK_ROW).join('\n');
 

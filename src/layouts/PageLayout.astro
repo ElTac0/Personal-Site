@@ -16,8 +16,21 @@ const { title, description } = Astro.props;
 	<a href="#content" class="skip-link">
 		Skip to content.
 	</a>
+	<div class="mobile-bar">
+		<button
+			class="menu-toggle"
+			type="button"
+			aria-expanded="false"
+			aria-controls="sidebar"
+			aria-label="Menu"
+		>
+			<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+				<path fill="currentColor" d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" />
+			</svg>
+		</button>
+	</div>
 	<div class="screen">
-		<div class="sidebar">
+		<div class="sidebar" id="sidebar">
 			<Menu />
 			<div class="terminal">
 				<Contact />
@@ -31,6 +44,10 @@ const { title, description } = Astro.props;
 </Layout>
 
 <style>
+	.mobile-bar {
+		display: none;
+	}
+
 	.screen {
 		--frame-padding: 1.5rem;
 
@@ -54,6 +71,7 @@ const { title, description } = Astro.props;
 		height: calc(100dvh - 2 * var(--frame-padding));
 		gap: 2rem;
 	}
+
 	.terminal {
 		margin-top: auto;
 		flex: 0 1 50%;
@@ -65,6 +83,7 @@ const { title, description } = Astro.props;
 	#content {
 		grid-area: content;
 	}
+
 	.skip-link {
 		position: absolute;
 		top: 1rem;
@@ -82,4 +101,85 @@ const { title, description } = Astro.props;
 	.skip-link:focus {
 		transform: translateY(0);
 	}
+
+	@media (max-width: 768px) {
+		.screen {
+			--frame-padding: 0.75rem;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: 'content';
+			padding-top: 4rem;
+		}
+
+		.mobile-bar {
+			display: block;
+			position: fixed;
+			top: 0.5rem;
+			left: 0.5rem;
+			z-index: 101;
+		}
+
+		.menu-toggle {
+			display: flex;
+			padding: 0.6rem;
+			color: var(--color-text);
+			background-color: var(--color-bg);
+			border: 1px solid var(--color-terminal-border);
+			cursor: pointer;
+		}
+
+		.menu-toggle[aria-expanded='true'] {
+			background-color: var(--color-highlight-bg);
+			color: var(--color-highlight-text);
+		}
+
+		.sidebar {
+			position: fixed;
+			top: 0;
+			left: 0;
+			bottom: 0;
+			align-self: stretch;
+			width: min(80vw, 20rem);
+			height: auto;
+			padding: 4rem 0.75rem 1.5rem;
+			overflow-y: auto;
+			background-color: var(--color-bg);
+			border-right: 1px solid var(--color-terminal-border);
+			z-index: 100;
+		}
+
+		:global(.js) .sidebar:not(.is-open) {
+			display: none;
+		}
+
+		.terminal {
+			flex: none;
+		}
+
+		.terminal > :global(section) {
+			display: none;
+		}
+	}
 </style>
+
+<script>
+	const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+	const sidebar = document.getElementById('sidebar');
+
+	if (toggle && sidebar) {
+		const setOpen = (open: boolean) => {
+			sidebar.classList.toggle('is-open', open);
+			toggle.setAttribute('aria-expanded', String(open));
+		};
+
+		toggle.addEventListener('click', () => {
+			setOpen(!sidebar.classList.contains('is-open'));
+		});
+
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+				setOpen(false);
+				toggle.focus();
+			}
+		});
+	}
+</script>
