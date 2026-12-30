@@ -25,7 +25,7 @@ export const navItems: NavItem[] = [
 	},
 	{
 		label: 'Game reviews',
-		href: '=',
+		href: 'comingsoon',
 		external: true,
 		aliases: ['game-reviews', 'game reviews', 'reviews'],
 	},

@@ -98,6 +98,20 @@ const total = String(sorted.length).padStart(2, '0');
 								</a>
 							</p>
 						)}
+						{project.link && (
+							<p>
+								<a
+									target="_blank"
+									rel="noopener noreferrer"
+									href={project.link}
+								>
+									Link
+									<span class="sr-only">
+										for {project.title} (opens in new tab)
+									</span>
+								</a>
+							</p>
+						)}
 					</article>
 				))}
 			</div>
