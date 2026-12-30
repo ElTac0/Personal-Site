@@ -61,3 +61,14 @@ export const bio: string[] = [
 	`I've tutored math and statistics on and off since 2020, in English and Spanish, both privately and for Math Tutor Buddies at Sacramento State. My favorite moment is when everything starts to click and the tutee has their "oohhhhhh" moment.`,
 	"I'm currently looking for software engineering and data roles.",
 ];
+
+export const offDuty: { label: string; value: string }[] = [
+	{ label: 'SPEAKS', value: 'English & Español' },
+	{ label: 'GAMES', value: 'RPG, survival, open world, FPS' },
+	{
+		label: 'MUSIC',
+		value:
+			'Mac Miller, Don Toliver, Playboi Carti, Joji, Masayoshi Takanaka, Nirvana, Mastodon, The Strokes, Foo Fighters',
+	},
+	{ label: 'RIG', value: 'Intel i7 (12th gen), RX 6900 XT, 32 GB RAM' },
+];

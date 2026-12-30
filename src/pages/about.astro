@@ -4,6 +4,7 @@ import AsciiFrame from '../components/AsciiFrame.astro';
 import AsciiPortrait from '../components/AsciiPortrait.astro';
 import { skills, special, bio, lookingFor } from '../data/about';
 import { contactLinks } from '../data/nav';
+import { offDuty } from '../data/about';
 
 const email = contactLinks.find((link) => link.icon === 'email');
 
@@ -69,10 +70,22 @@ const bar = (value: number) =>
 		</div>
 
 		<div class="area bio">
-			<AsciiFrame title="BIO">
+			<AsciiFrame title="BIO" openRight>
 				{bio.map((paragraph) => (
 					<p>{paragraph}</p>
 				))}
+			</AsciiFrame>
+		</div>
+		<div class="area off-duty">
+			<AsciiFrame title="OFF DUTY">
+				<dl class="rows">
+					{offDuty.map((row) => (
+						<div>
+							<dt>{row.label}</dt>
+							<dd>{row.value}</dd>
+						</div>
+					))}
+				</dl>
 			</AsciiFrame>
 		</div>
 	</div>
@@ -81,11 +94,15 @@ const bar = (value: number) =>
 <style>
 	.about {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+		grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 5fr);
 		grid-template-areas:
-			'profile skills'
-			'profile special'
-			'bio     bio';
+			'profile skills  skills'
+			'profile special special'
+			'bio     bio     off-duty';
+	}
+
+	.off-duty {
+		grid-area: off-duty;
 	}
 
 	.area {
@@ -162,7 +179,7 @@ const bar = (value: number) =>
 	}
 
 	.bio p {
-		margin: 0 auto 0.75em;
+		margin: 0 0 0.75em;
 		font-size: 1.2em;
 		max-width: 75ch;
 	}
@@ -190,5 +207,14 @@ const bar = (value: number) =>
 
 	.open-to-work a {
 		color: inherit;
+	}
+	@media (max-width: 768px) {
+		.about {
+			grid-template-areas:
+				'profile  skills   skills'
+				'profile  special  special'
+				'bio      bio      bio'
+				'off-duty off-duty off-duty';
+		}
 	}
 </style>

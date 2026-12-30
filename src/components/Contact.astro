@@ -3,11 +3,13 @@ import GitHubIcon from './icons/GitHubIcon.astro';
 import LinkedInIcon from './icons/LinkedInIcon.astro';
 import EmailIcon from './icons/EmailIcon.astro';
 import { contactLinks, type ContactLink } from '../data/nav';
+import SteamIcon from './icons/SteamIcon.astro';
 
 const icons: Record<ContactLink['icon'], typeof GitHubIcon> = {
 	github: GitHubIcon,
 	linkedin: LinkedInIcon,
 	email: EmailIcon,
+	steam: SteamIcon,
 };
 ---
 
@@ -38,14 +40,14 @@ const icons: Record<ContactLink['icon'], typeof GitHubIcon> = {
 		margin: 0;
 		padding: 0;
 		display: flex;
-		justify-content: center;
-		gap: 2rem;
+		justify-content: space-between;
+		gap: 0;
 	}
 	a {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 20px;
+		padding: 0.75rem;
 	}
 	a :global(svg) {
 		display: block;

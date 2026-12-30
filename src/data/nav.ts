@@ -8,7 +8,7 @@ export type NavItem = {
 export type ContactLink = {
 	label: string;
 	href: string;
-	icon: 'github' | 'linkedin' | 'email';
+	icon: 'github' | 'linkedin' | 'email' | 'steam';
 	external?: boolean;
 	aliases: string[];
 };
@@ -51,5 +51,12 @@ export const contactLinks: ContactLink[] = [
 		href: 'mailto:puenteizak@live.com',
 		aliases: ['email', 'mail', 'contact'],
 		icon: 'email',
+	},
+	{
+		label: 'Steam',
+		href: 'https://steamcommunity.com/id/Perf_Tac0/',
+		aliases: ['steam'],
+		external: true,
+		icon: 'steam',
 	},
 ];
