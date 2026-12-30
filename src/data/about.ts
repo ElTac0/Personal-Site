@@ -45,15 +45,19 @@ export const skills: SkillGroup[] = [
 export const special: Special[] = [
 	{ stat: 'STR', label: 'Strength', value: 6 },
 	{ stat: 'PER', label: 'Perception', value: 7 },
-	{ stat: 'END', label: 'Endurance', value: 8 },
-	{ stat: 'CHA', label: 'Charisma', value: 9 },
-	{ stat: 'INT', label: 'Intelligence', value: 8 },
-	{ stat: 'AGI', label: 'Agility', value: 7 },
-	{ stat: 'LCK', label: 'Luck', value: 3 },
+	{ stat: 'END', label: 'Endurance', value: 6 },
+	{ stat: 'CHA', label: 'Charisma', value: 4 },
+	{ stat: 'INT', label: 'Intelligence', value: 10 },
+	{ stat: 'AGI', label: 'Agility', value: 6 },
+	{ stat: 'LCK', label: 'Luck', value: 10 },
 ];
 
+export const lookingFor: string | null = 'Software engineering & data roles';
+
 export const bio: string[] = [
-	"Hi, I'm Izak, a Computer Science and Applied Mathematics double major at Sacramento State, graduating December 2026.",
-	'I like building things that sit close to the system, like caches, allocators, and file-system checkers in C, and things people actually use, like the full-stack review site my senior project team shipped for a real client.',
-	"I've tutored math since 2020, in English and Spanish, so I care about explaining things clearly. Outside of class I write game reviews and run a few servers on my home NAS.",
+	'Howdy, partner!',
+	"My name is Izak, and I'm a Computer Science and Applied Mathematics double major from Sacramento State (December 2026).",
+	"In college, I got to dabble in a bit of everything: security and countermeasures, working close to the system in C, making a small game with Java and Codename One, and training machine learning models. I found out that I enjoy building things that provide something for someone, so The Unreel Take and this website have been my favorite projects to work on. I also had fun making my MFA project. Even though it doesn't get used, I enjoyed learning about security. Outside of school, I run private game servers on my NAS so my friends and I can play games like Valheim and Minecraft.",
+	`I've tutored math and statistics on and off since 2020, in English and Spanish, both privately and for Math Tutor Buddies at Sacramento State. My favorite moment is when everything starts to click and the tutee has their "oohhhhhh" moment.`,
+	"I'm currently looking for software engineering and data roles.",
 ];

@@ -2,7 +2,10 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import AsciiFrame from '../components/AsciiFrame.astro';
 import AsciiPortrait from '../components/AsciiPortrait.astro';
-import { skills, special, bio } from '../data/about';
+import { skills, special, bio, lookingFor } from '../data/about';
+import { contactLinks } from '../data/nav';
+
+const email = contactLinks.find((link) => link.icon === 'email');
 
 const bar = (value: number) =>
 	`[${'#'.repeat(value)}${'-'.repeat(10 - value)}]`;
@@ -15,6 +18,13 @@ const bar = (value: number) =>
 		<div class="area profile">
 			<AsciiFrame title="PROFILE" openRight>
 				<AsciiPortrait src="/me.jpg" alt="Portrait of Izak" cols={100} />
+				{lookingFor && (
+					<div class="open-to-work">
+						<p class="badge">[ OPEN TO WORK ]</p>
+						<p>{lookingFor}</p>
+						{email && <a href={email.href}>&gt; Email me</a>}
+					</div>
+				)}
 			</AsciiFrame>
 		</div>
 
@@ -152,12 +162,33 @@ const bar = (value: number) =>
 	}
 
 	.bio p {
-		margin: 0 0 0.75em;
+		margin: 0 auto 0.75em;
 		font-size: 1.2em;
 		max-width: 75ch;
 	}
 
 	.bio p:last-child {
 		margin-bottom: 0;
+	}
+	.open-to-work {
+		margin-top: 1.5rem;
+		text-align: center;
+		font-size: 1.2em;
+	}
+
+	.open-to-work p {
+		margin: 0 0 0.25em;
+	}
+
+	.open-to-work .badge {
+		display: inline-block;
+		padding: 0 1ch;
+		background-color: var(--color-highlight-bg);
+		color: var(--color-highlight-text);
+		text-shadow: none;
+	}
+
+	.open-to-work a {
+		color: inherit;
 	}
 </style>
