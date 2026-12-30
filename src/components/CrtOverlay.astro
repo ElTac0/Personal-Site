@@ -36,12 +36,17 @@
 		left: 0;
 		right: 0;
 		height: 12%;
+		transform: translateY(-100%);
 		background: linear-gradient(
 			transparent,
 			color-mix(in srgb, var(--color-text) 8%, transparent),
 			transparent
 		);
-		animation: crt-roll 7.5s linear infinite;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.tracking {
+			animation: crt-roll 7.5s linear infinite;
+		}
 	}
 
 	@keyframes crt-roll {

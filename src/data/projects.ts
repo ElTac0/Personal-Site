@@ -122,11 +122,11 @@ export const projects: Project[] = [
 		repo: 'https://github.com/ElTac0/SteamPlayerCountPrj',
 	},
 	{
-		slug: 'the-unreeltake',
-		title: 'The UnreelTake',
+		slug: 'the-unreel-take',
+		title: 'The Unreel Take',
 		type: 'Group',
 		date: '2026-12',
-		languages: ['ts'],
+		languages: ['TypeScript'],
 		status: 'Delivered',
 		description:
 			'Full-stack blog platform with an admin dashboard, built by a student team for a real client over 9 sprints.',
@@ -134,7 +134,7 @@ export const projects: Project[] = [
 			"Integrated Google Analytics 4 through Google Tag Manager, and connected the GA Data API to power the dashboard's analytics",
 			'Built admin dashboard UI: redesigned media request cards and the Recent Broadcasts list for the email feature',
 			"Did database schema and DAL/DTO work, and migrated the template feature to the team's new server-action structure",
-			'Stack: Next.js, React, Prisma, Postgres (Neon), Better Auth, deployed on Vercel',
+			'Stack: Node.js, Next.js, React, Prisma, Postgres (Neon), Better Auth, deployed on Vercel',
 		],
 		field: 'CS',
 		link: 'https://theunreeltake.com/',
